@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7f5" />
+    <title>Daybook — a little space for your day</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        if (localStorage.getItem("daybook.theme") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch (error) {
+        console.error("Could not read the saved theme preference.", error);
+      }
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Daybook home">
+          <span class="brand-mark">d</span>
+          <span>daybook</span>
+        </a>
+
+        <div class="workspace-label">YOUR SPACE</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-link active" type="button" data-view="journal" aria-label="Journal" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.75A1.75 1.75 0 0 1 6.75 3H20v15H6.75A1.75 1.75 0 0 0 5 19.75v-15Z"/><path d="M5 19.75A1.25 1.25 0 0 0 6.25 21H20M9 7h7M9 10h7"/></svg>
+            <span>Journal</span>
+            <span class="nav-count" id="journal-count">0</span>
+          </button>
+          <button class="nav-link" type="button" data-view="todos" aria-label="To-do list">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 .8.8L6 5m-2.5 7 .8.8L6 11m-2.5 7 .8.8L6 17"/></svg>
+            <span>To-do list</span>
+            <span class="nav-count" id="todo-count">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-note">
+          <span class="note-spark">✳</span>
+          <p>A little space to slow down and make room for what matters.</p>
+        </div>
+        <div class="sidebar-footer">
+          <span class="avatar">S</span>
+          <div><strong>Your day</strong><small>Personal space</small></div>
+          <span class="footer-dots" aria-hidden="true">···</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>My space</span><span class="crumb-divider">/</span><strong id="breadcrumb-current">Journal</strong></div>
+          <div class="topbar-actions">
+            <div class="topbar-date" id="topbar-date"></div>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">
+              <svg class="theme-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.3 8.3 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg>
+              <svg class="theme-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+              <span id="theme-toggle-label">Dark mode</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="view-panel active" id="journal-view" aria-labelledby="journal-title">
+          <div class="page-heading">
+            <div class="eyebrow"><span class="eyebrow-line"></span><span id="today-label"></span></div>
+            <h1 id="journal-title">Your journal<span class="heading-period">.</span></h1>
+            <p class="page-subtitle">A quiet place to notice the day, collect your thoughts, and come back to yourself.</p>
+          </div>
+
+          <div class="journal-layout">
+            <div class="journal-main">
+              <form class="entry-composer" id="entry-form">
+                <div class="composer-header">
+                  <span class="composer-icon">✎</span>
+                  <span id="composer-title">A moment to reflect</span>
+                  <span class="composer-date" id="composer-date"></span>
+                </div>
+                <div class="writing-prompt">
+                  <div class="prompt-copy"><span class="prompt-label">A GENTLE PROMPT</span><p id="prompt-text">What is one small thing you want to remember about today?</p></div>
+                  <button class="prompt-button" id="new-prompt" type="button" aria-label="Show another writing prompt" title="Show another prompt">↻</button>
+                </div>
+                <div class="entry-info-grid">
+                  <label class="entry-field"><span>Title <small>OPTIONAL</small></span><input id="entry-title" type="text" maxlength="80" placeholder="Give this moment a name" /></label>
+                  <label class="entry-field entry-date-field"><span>Entry date</span><input id="entry-date" type="date" /></label>
+                </div>
+                <fieldset class="mood-picker">
+                  <legend>How are you feeling?</legend>
+                  <div class="mood-options">
+                    <button class="mood-option" type="button" data-mood="Calm" aria-pressed="false"><span>☁</span>Calm</button>
+                    <button class="mood-option" type="button" data-mood="Grateful" aria-pressed="false"><span>✿</span>Grateful</button>
+                    <button class="mood-option" type="button" data-mood="Hopeful" aria-pressed="false"><span>☼</span>Hopeful</button>
+                    <button class="mood-option" type="button" data-mood="Tired" aria-pressed="false"><span>☾</span>Tired</button>
+                    <button class="mood-option" type="button" data-mood="Unsure" aria-pressed="false"><span>〰</span>Unsure</button>
+                  </div>
+                </fieldset>
+                <fieldset class="energy-picker">
+                  <legend>What was your energy like?</legend>
+                  <div class="energy-options">
+                    <button class="energy-option" type="button" data-energy="Low" aria-pressed="false">Low</button>
+                    <button class="energy-option" type="button" data-energy="Steady" aria-pressed="false">Steady</button>
+                    <button class="energy-option" type="button" data-energy="High" aria-pressed="false">High</button>
+                  </div>
+                </fieldset>
+                <label class="sr-only" for="entry-text">Write a journal entry</label>
+                <textarea id="entry-text" rows="5" maxlength="5000" placeholder="Start wherever you are. A sentence, a list, a feeling — it all belongs here." aria-describedby="draft-status word-count"></textarea>
+                <label class="gratitude-field" for="entry-gratitude"><span>One thing I want to remember <small>OPTIONAL</small></span><input id="entry-gratitude" type="text" maxlength="180" placeholder="A person, a moment, or something that felt good…" /></label>
+                <div class="composer-footer">
+                  <div class="draft-meta"><span id="draft-status" class="draft-status" role="status">Saved on this device</span><span class="meta-divider">·</span><span id="word-count">0 words</span></div>
+                  <div class="composer-actions">
+                    <button class="text-button cancel-edit" id="cancel-edit" type="button" hidden>Cancel edit</button>
+                    <button class="primary-button" id="save-entry-button" type="submit"><span>Save reflection</span><span aria-hidden="true">↗</span></button>
+                  </div>
+                </div>
+              </form>
+
+              <div class="entries-heading">
+                <div class="section-heading">
+                  <div><span class="section-kicker">YOUR NOTES</span><h2>Reflections</h2></div>
+                  <span class="entry-total" id="entry-total">0 entries</span>
+                </div>
+                <div class="entry-tools">
+                  <label class="entry-search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg>
+                    <span class="sr-only">Search journal entries</span>
+                    <input id="entry-search" type="search" placeholder="Search your journal" autocomplete="off" />
+                  </label>
+                  <label class="sr-only" for="mood-filter">Filter entries by mood</label>
+                  <select class="mood-filter" id="mood-filter">
+                    <option value="all">All moods</option>
+                    <option value="Calm">Calm</option>
+                    <option value="Grateful">Grateful</option>
+                    <option value="Hopeful">Hopeful</option>
+                    <option value="Tired">Tired</option>
+                    <option value="Unsure">Unsure</option>
+                  </select>
+                </div>
+              </div>
+              <p class="results-summary" id="results-summary"></p>
+              <div id="entries-list" class="entries-list"></div>
+            </div>
+
+            <aside class="journal-aside">
+              <div class="journal-stats-card">
+                <div class="stats-heading"><span class="section-kicker">YOUR JOURNAL</span><span aria-hidden="true">✳</span></div>
+                <div class="journal-stat"><strong id="total-reflections">0</strong><span>reflections kept</span></div>
+                <div class="stats-divider"></div>
+                <div class="journal-stat"><strong id="week-reflections">0</strong><span>this week</span></div>
+                <p class="stats-footnote">Every page is a small way of showing up for yourself.</p>
+              </div>
+              <div class="quote-card journal-quote">
+                <span class="quote-mark">“</span>
+                <blockquote>You do not have to see the whole staircase, just take the first step.</blockquote>
+                <span class="quote-author">MARTIN LUTHER KING JR.</span>
+                <span class="quote-decoration" aria-hidden="true">✳</span>
+              </div>
+              <div class="aside-tip">
+                <div class="tip-icon">✦</div>
+                <div><strong>Your words stay yours</strong><p>Entries stay in this browser's local storage.</p></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view-panel" id="todos-view" aria-labelledby="todos-title" hidden>
+          <div class="page-heading">
+            <div class="eyebrow"><span class="eyebrow-line"></span><span id="todo-today-label"></span></div>
+            <h1 id="todos-title">Make space for <em>what matters</em><span class="heading-period">.</span></h1>
+            <p class="page-subtitle">A little progress is still progress. Take it one thing at a time.</p>
+          </div>
+
+          <div class="todo-layout">
+            <div class="todo-main">
+              <form class="todo-composer" id="todo-form">
+                <label class="sr-only" for="todo-input">Add a task</label>
+                <div class="todo-composer-main">
+                  <span class="add-symbol" aria-hidden="true">＋</span>
+                  <input id="todo-input" type="text" maxlength="120" placeholder="What would you like to make time for?" autocomplete="off" />
+                  <button class="primary-button" type="submit">Add task <span aria-hidden="true">↗</span></button>
+                </div>
+                <div class="todo-compose-options">
+                  <label><span>Category</span><select id="todo-category">
+                    <option>Personal</option><option>Work</option><option>Wellness</option><option>Errands</option><option>Learning</option>
+                  </select></label>
+                  <label><span>Priority</span><select id="todo-priority">
+                    <option value="Normal">Normal</option><option value="High">High</option><option value="Low">Low</option>
+                  </select></label>
+                  <label class="todo-due-input"><span>Due date <small>OPTIONAL</small></span><input id="todo-due-date" type="date" /></label>
+                </div>
+              </form>
+              <div class="todo-toolbar">
+                <div class="todo-filter-row">
+                  <div class="todo-filters" role="group" aria-label="Filter tasks by status">
+                    <button class="filter-button selected" type="button" data-filter="all" aria-pressed="true">All <span id="all-count">0</span></button>
+                    <button class="filter-button" type="button" data-filter="active" aria-pressed="false">Active <span id="active-count">0</span></button>
+                    <button class="filter-button" type="button" data-filter="completed" aria-pressed="false">Completed <span id="completed-count">0</span></button>
+                  </div>
+                  <button class="text-button" id="clear-completed" type="button" hidden>Clear completed</button>
+                </div>
+                <div class="todo-controls">
+                  <label class="todo-search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg>
+                    <span class="sr-only">Search tasks</span>
+                    <input id="todo-search" type="search" placeholder="Search tasks" autocomplete="off" />
+                  </label>
+                  <label class="sr-only" for="todo-category-filter">Filter by category</label>
+                  <select class="todo-filter-select" id="todo-category-filter">
+                    <option value="all">All categories</option><option>Personal</option><option>Work</option><option>Wellness</option><option>Errands</option><option>Learning</option>
+                  </select>
+                  <label class="sr-only" for="todo-priority-filter">Filter by priority</label>
+                  <select class="todo-filter-select" id="todo-priority-filter">
+                    <option value="all">All priorities</option><option>High</option><option>Normal</option><option>Low</option>
+                  </select>
+                  <label class="sr-only" for="todo-date-filter">Filter by due date</label>
+                  <select class="todo-filter-select todo-date-filter" id="todo-date-filter">
+                    <option value="all">Any date</option><option value="today">Due today</option><option value="overdue">Overdue</option><option value="upcoming">Upcoming</option><option value="no-date">No due date</option>
+                  </select>
+                </div>
+                <p class="todo-results-summary" id="todo-results-summary"></p>
+              </div>
+              <ul class="todo-list" id="todo-list"></ul>
+              <div class="empty-state" id="todo-empty" hidden>
+                <span class="empty-illustration">☼</span>
+                <strong id="todo-empty-title">A clear page.</strong>
+                <p id="todo-empty-copy">Add a task whenever you're ready.</p>
+              </div>
+              <div class="todo-footnote"><span>✦</span> You don't have to do it all today.</div>
+            </div>
+            <aside class="todo-aside">
+              <div class="progress-card">
+                <span class="section-kicker">TODAY, AT YOUR PACE</span>
+                <div class="progress-number"><strong id="progress-value">0%</strong><span>complete</span></div>
+                <div class="progress-track"><span id="progress-bar"></span></div>
+                <p id="progress-caption">Every small step counts.</p>
+              </div>
+              <div class="aside-tip todo-tip">
+                <div class="tip-icon">☁</div>
+                <div><strong>Be kind to yourself</strong><p>Your worth isn't measured by your checklist.</p></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
